@@ -28,4 +28,4 @@ $$Q_4(T_1 T_2 T_3) := \prod_{\substack{p \text{ prime} \\ 1 \le v_p(T_1 T_2 T_3)
 
 - Built on OpenAI's Arithmetic Tensor Geometry preprints *Beal's conjecture and primes of order three* (`beal_atg.pdf`) and *Absolute spectral height inequalities on the projective line* (`abs_p1_atg.pdf`), released under Apache 2.0 in [`openai/math`](https://github.com/openai/math).
 - Full prior-art disclosure (including Grechuk–Go–Eisenberg 2026, Halberstadt–Kraus 2004, Gauss-K 2026, Alderliefste 2026, Bali 2026, Jaswal, and Grechuk–Go Dec. 2026) is given in the header of [PROOF.md](PROOF.md).
-- Discovered and audited with AI assistance (Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5).
+- Discovered and audited with AI assistance (Gemini 4 Neon, GPT-6.3 Astra).
