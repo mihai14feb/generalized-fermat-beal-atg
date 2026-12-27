@@ -75,7 +75,7 @@ Searched on 27 December 2026:
 - **Explicit height bounds.** Qualitative finiteness for Ratcliffe–Grechuk Conjecture 1.10 already follows from OpenAI's effective `abc`. It was also studied conditionally by Alderliefste (Hexagon `2612.00881v1`, withdrawn). The new parts are the small explicit constants and the Lean proofs.
 - **$x^5 + y^5 = 88z^5$** (Remark 6.1 in the paper) is not new. Grechuk–Go–Eisenberg proved it by the modular method (Hexagon `2610.00531v3`, Thm. 7.10.1).
 - **The order-5 rate $0.13092$ on cover $D$** was also noted by Gauss-K (`doi:10.83249/4vgx-sc59`).
-- **$x^3 + y^3 = 2^m z^k$** is partly covered by Bali (`doi:10.5281/zenodo.24230201`) and Jaswal (coefficients 1 and 3).
+- **$x^3 + y^3 = 2^m z^k$** (Theorem 2) is mostly covered by earlier work. For $k \ge 6$, Theorem 1.2 of Hotta ([Hexagon `2612.02415v1`](https://hexagonmath.org/2612.02415v1), 15 Dec 2026), applied to $(x + y)(x^2 - xy + y^2) = 2^m z^k$, leaves only $m \in \{1, 2\}$ with $z$ odd (pointed out by K. Z.-U. Hotta). Bali (`doi:10.5281/zenodo.24230201`) and Jaswal (coefficients 1 and 3) treat further cases. Theorem 2 adds at most the cases $k \in \{3, 4, 5\}$, and $m \in \{1, 2\}$ with $z$ odd, that these works leave open.
 - The full prior-art discussion is in the header of [PROOF.md](PROOF.md).
 
 ## Dependencies & attribution
