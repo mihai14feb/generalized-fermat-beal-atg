@@ -1,6 +1,6 @@
 # Explicit Polynomial Height Bounds and Complete Resolutions of Generalized Fermat–Beal Equations via Arithmetic Tensor Geometry
 
-*Paper proof & computational certification — 27 December 2026. Not refereed, not yet formalized in Lean 4.*
+*Paper proof & computational certification — 27 December 2026. Not refereed. Theorem 6 ($2x^5 + 3y^5 = 5z^5$) is fully formalized in Lean 4, by a different route from the paper's (Section 5); the other theorems are paper proofs.*
 
 > [!IMPORTANT]
 > **Dependency, Prior Art & Attribution Disclosure (audited Dec 27, 2026).**
@@ -297,23 +297,23 @@ $$2 x^5 + 3 y^5 = 5 z^5$$
 
 ---
 
-## 5. Lean 4 Formalization Roadmap (Importing `OAI.NumberTheory.Beal`)
+## 5. Lean 4 Formalization of Theorem 6
 
-> [!WARNING]
-> **Important Lean 4 Scope Note (`openai/math/lean/docs/385.md`).** OpenAI's official documentation explicitly notes that the Lean 4 proof of Beal's conjecture in `OAI.NumberTheory.Beal` **differs in implementation from `beal_atg.pdf`** and does not formalize the other three ATG preprints (`emw_atg`, `atg_sim_dec14`, `abs_p1_atg` in full generality). Specifically, `OAI.NumberTheory.Beal.Cyclic.DegreeTwelveLocal` uses an adapted single-parameter interface (`q = 31/8`, `rate = 0.2001`, `hex.Local`, `DegreeTwelve.Packet`) rather than the exact `a_X = 2·1_[1,4)` / `G(4) = 0.10729` profile of `beal_atg.pdf`. Consequently, formalizing Theorems 0–7 on top of `OAI.NumberTheory.Beal` requires re-deriving Lemmas A–D against the `DegreeTwelve.Packet` / `DegreeSix` Lean API (and checking the slightly different resulting exponents), rather than plugging in the exact `beal_atg.pdf` constants verbatim.
+Theorem 6 is proved in Lean 4 (`v4.34.1`, Mathlib `d13f23b`) as `GeneralizedBeal.MO481127.main`, with exactly the statement of Left to Solve `mo-481127`. The proof depends only on `propext`, `Classical.choice` and `Quot.sound`, and uses no `native_decide`. OpenAI's Lean 4 Beal formalization (`OAI.NumberTheory.Beal`, Apache 2.0) differs from the text of `beal_atg.pdf` and does not formalize covers $D$ and $X$ in the form used in Sections 2–4 (`openai/math/lean/docs/385.md`). The Lean proof therefore takes a different route from the paper:
 
-Because `openai/math` is released under **Apache 2.0** and already formalizes `OAI.NumberTheory.Beal.Spectral.inequality` together with the `Cyclic.DegreeTwelve` / `DegreeSix` bridge, formalizing Theorems 0–7 still avoids re-proving the 30,000-line spectral core:
+1. **Local estimate: OpenAI's cyclic fiber `Fiber.four`** (degree $4$, $q = 21/8$), which proves Beal in Lean at threshold $M = 4$ with slope $0.54638$. We check the threshold $M = 5$ with slope $j = 0.56758$ (`valid_four_five`; the exact supremum is $\tfrac12(\mathrm{unitGain}(5,\mathrm{true}) + \mathrm{unitGain}(5,\mathrm{false})) = 0.567589\ldots$).
+2. **Low valuations on the measured term.** At a prime $p$ where the measured term $T$ has valuation $1 \le v_p(T) < 5$, the new branch `ExtInput.low` uses only the inactive local estimate and loses the gain $j \cdot v_p(T)$. Terms of valuation $1 \le v_p < 4$ pay the tax $1 - v_p/4$, as in OpenAI's `Fiber.Pays`. The global inequality `boundExt` repeats OpenAI's `Fiber.bound` with this extended input.
+3. **Height bound** (`defect_height_bound`, `height_bound_235`). With $S = \{2, 3, 5\}$, the worst choice of the largest term gives
+   $$(j - \tfrac12)\log T \le \tfrac12\log 2 + 2.020 + 0.56758\log 2 + \tfrac34\log 3 + \tfrac34\log 5 < (j - \tfrac12)(\log 5 + 100\log 2).$$
+   Hence $\max(2|x|^5, 3|y|^5, 5|z|^5) < 5 \cdot 2^{100}$, so $|z| < 2^{20}$ and $|y| < 9 \cdot 2^{17}$. The margin in the last inequality is $0.002$. This bound is weaker than the paper's $M < 2^{95.355}$, which needs Lemmas A, B and D, and those are not formalized.
+4. **Kernel-checked search** (`Sieve235`, `Sieve235Proof`, `Sieve235Part00`–`15`). Primitivity gives $y \equiv z \pmod{10}$ and $y^5 \equiv z^5 \pmod{11}$, and forces $z$ coprime to $5, 11, 31, 41, 101, 131, 151, 191, 211, 241, 251, 271$. For each odd $0 < z < 2^{20}$:
+   - the five admissible residues of $y$ modulo $110$ are sieved by bit masks modulo $211, 241, 131, 191, 41, 61, 31, 151, 181, 271, 71, 251$;
+   - survivors are tested exactly by an integer fifth root.
 
-1. **Direct reuse from `openai/math`:**
-   - `OAI.NumberTheory.Beal.Spectral.inequality` (master spectral height inequality);
-   - `OAI.NumberTheory.Beal.Cyclic.DegreeTwelve` / `DegreeTwelveLocal` / `DegreeTwelveEstimate` (Cover $X$);
-   - `OAI.NumberTheory.Beal.Cyclic.DegreeSix` / `DegreeSixBound` (Cover $D$);
-   - `OAI.NumberTheory.Beal.Eisenstein.{Basic, Case334, Descent334, TwoCube}` (Eisenstein descent infrastructure);
-   - `OAI.NumberTheory.Beal.Tactic.PackedRing` (fast verified finite search).
-2. **New Lean modules to add (size depends on compatibility with `DegreeTwelve.Packet` and `PackedRing`):**
-   - `LocalLowVal.lean`: formalize Lemmas A, B, C, D directly on top of `OAI.NumberTheory.Beal.Cyclic.LocalEstimate` and `JetBounds.LocalJets`.
-   - `OrderFiveRates.lean`: certify $G(5) = 0.11056$, $G_0(5) = 0.13092$, and Theorem 0 via `norm_num` / rational log Taylor intervals (`beal_atg.pdf` Eq. (4.7)).
-   - `FiniteChecks.lean`: certify the small finite ranges (Theorems 1, 2, 3, 4, 5a, 6a are all tiny enough for `native_decide` or certified residue-sieve witnesses in Lean 4; Theorem 6b and Theorem 5b can use modular-bucket certificate splitting or `lean-decide` reflection).
+   The check runs as `decide +kernel` in $512$ batches of $1024$ values of $z$. The soundness theorem `checkBatch_ok` proves that a primitive solution other than $(1,1,1)$ would make some batch return `false`.
+5. **Assembly** (`MO481127.main`). After a sign change, $z > 0$. Then $z$ is odd and $\gcd(z, y) = 1$, and the bound and the sieve exclude every solution except $(1, 1, 1)$.
+
+The same order-5 inequality also gives Lean versions of Theorem 0 with weaker constants than Section 3: `theorem0_five_general` ($\log T \le 51\log 2 + 33.60\sum_{p\in S}\log p$) and `theorem0_four_unit_order` ($\log T \le 74\log 2 + 16.18\sum_{p\in S}\log p$ when the valuations in $S$ are $0$, $1$ or $\ge 4$). Theorems 1–5 and 7 are not formalized. With the `Fiber.four` bounds ($2^{62}$–$2^{76}$ instead of $2^{51}$–$2^{70}$), their finite searches are much larger than the one for Theorem 6.
 
 ### Summary of Computational Verifications
 

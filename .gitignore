@@ -1,0 +1,13 @@
+_oai_src/
+lean/.lake/
+*.exe
+*.o
+*.log
+logs/
+verif/*.export
+verif/*.err
+HANDOFF_OPUS.md
+verif/nanoda*
+verif/statement_nanoda.txt
+post_x.txt
+paper/build/

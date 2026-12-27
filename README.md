@@ -1,31 +1,84 @@
 # Explicit Polynomial Height Bounds and Complete Resolutions of Generalized Fermat–Beal Equations via Arithmetic Tensor Geometry
 
-Explicit small-degree polynomial height bounds and complete integer/rational solution classifications for generalized Fermat–Beal equations — including a complete resolution of the open MathOverflow problem [#481127](https://mathoverflow.net/questions/481127/what-are-the-integer-solutions-to-2x53y5-5z5) ([Left to Solve `mo-481127`](https://lefttosolve.com/p/mo-481127)): $2x^5 + 3y^5 = 5z^5$ — obtained by extending OpenAI's Arithmetic Tensor Geometry (ATG) covers ($D$ and $X$) to low prime valuations $m \in \{1, 2\}$ and order-$5$ rates.
+This repository contains a complete **Lean 4 proof** that the only primitive solutions of
 
-**Proof:** [PROOF.md](PROOF.md)
+$$2x^5 + 3y^5 = 5z^5, \qquad \gcd(x, y, z) = 1,\ xyz \neq 0,$$
 
-**Status (2026-12-27).** Complete paper proof with 50-digit analytical bound certifications and independent exhaustive C/C++ (128-bit, UBSan-checked) and Python verifications. **Not yet refereed, not yet formalized in Lean 4** (Lean 4 formalization over `OAI.NumberTheory.Beal` is in progress).
+are $(x, y, z) = \pm(1, 1, 1)$. This answers the open MathOverflow question [#481127](https://mathoverflow.net/questions/481127/what-are-the-integer-solutions-to-2x53y5-5z5), also listed as [Left to Solve `mo-481127`](https://lefttosolve.com/p/mo-481127). The proof is built on OpenAI's Lean 4 formalization of Arithmetic Tensor Geometry ([`openai/math`](https://github.com/openai/math), Apache 2.0).
 
-## Main results
+The repository also contains a Lean 4 proof of an explicit polynomial height bound for primitive sums that are almost 5-full, and a paper proof of several further families.
 
-Let $T_1 + T_2 + T_3 = 0$ be a primitive sum of nonzero integers ($\gcd(T_1, T_2, T_3) = 1$), $M = \max(|T_1|, |T_2|, |T_3|)$, and define its $4$-full defect
-$$Q_4(T_1 T_2 T_3) := \prod_{\substack{p \text{ prime} \\ 1 \le v_p(T_1 T_2 T_3) \le 3}} p^{\,4 - v_p(T_1 T_2 T_3)}.$$
+**Paper:** [paper/generalized-fermat-beal-atg.pdf](paper/generalized-fermat-beal-atg.pdf) (generated from [PROOF.md](PROOF.md); source in [`paper/src`](paper/src)).
 
-- **Theorem 0 (Explicit Polynomial Height Bound).** Unconditionally (conditional on `beal_atg.pdf` / `abs_p1_atg.pdf`),
-  $$M < 2^{35.65} \cdot Q_4(T_1 T_2 T_3)^{5.218}.$$
-  For any finite set of primes $S$ and any primitive solution to $u_1 x^p + u_2 y^q = u_3 z^r$ with $u_i$ $S$-units:
-  - $p, q, r \ge 4 \implies M < 2^{35.65} \cdot \big(\prod_{p \in S} p\big)^{15.654}$;
-  - $p, q, r \ge 5 \implies M < 2^{31.37} \cdot \big(\prod_{p \in S} p\big)^{13.774}$.
-- **Theorem 6 ($2x^5 + 3y^5 = 5z^5$, MathOverflow #481127 / Left to Solve `mo-481127`).** The only primitive nonzero integer solutions ($\gcd(x, y, z) = 1$, $xyz \neq 0$) to $2x^5 + 3y^5 = 5z^5$ are $(x, y, z) = \pm(1, 1, 1)$. *(Also gives a 0.04 s independent ATG reproof of $4x^5 + 4y^5 = 11z^5$, previously proved modularly by Grechuk–Go–Eisenberg, Nov. 2026.)*
-- **Theorem 1 ($S = \{2\}$, all $p, q, r \ge 4$).** For every $m \ge 0$ and all $p, q, r \ge 4$, the only primitive positive integer solution to $\pm 2^m x^p \pm y^q \pm z^r = 0$ is $1^p + 1^q = 2 \cdot 1^r$. *(Resolves Ratcliffe–Grechuk Open Question 1.11 for $abc = 2$, $p, q, r \ge 4$.)*
-- **Theorem 2 ($x^3 + y^3 = 2^m z^k$, all $m \ge 0$, all $k \ge 3$).** The only coprime nonzero integer solution ($z > 0$) is $(x, y, z, m) = (1, 1, 1, 1)$. *(Extends partial cases of Bali and Jaswal to all $m \ge 0$ and all $k \ge 3$.)*
-- **Theorem 3 ($S = \{3\}$, all $p, q, r \ge 4$).** For every $b \ge 0$ and all $p, q, r \ge 4$, $\pm 3^b x^p \pm y^q \pm z^r = 0$ has no primitive positive integer solutions.
-- **Theorem 4 ($S \in \{\{2, 3\}, \{5\}, \{7\}\}$, all $p, q, r \ge 5$).** For $S = \{2, 3\}$ with term-level primitivity $\gcd(T_1, T_2, T_3) = 1$, the only positive solutions are $1+1=2$, $2+1=3$, $3+1=4$, $8+1=9$; for $S = \{5\}$ and $S = \{7\}$, there are no primitive positive solutions.
-- **Theorem 5 (One cube with $S = \{2\}$).** $\pm 2^m x^p \pm y^q \pm z^3 = 0$ has no primitive positive solutions for $m \ge 2,\ p, q \ge 4$, and only $1^p + 1^q = 2 \cdot 1^3$ for $m = 1,\ \max(p, q) \ge 5,\ \min(p, q) \ge 4$.
-- **Theorem 7 (Signed Rational Catalan over $S$).** Complete classification of rational solutions $(U, V) \in (\mathbb{Q}^\times)^2$ to $\pm u U^P \pm V^Q = 1$ for $u = 2^m, 3^b$ ($P, Q \ge 4$) and $u = 2^a 3^b, 5^c, 7^c$ ($P, Q \ge 5$).
+**Status (27 December 2026).** Not refereed. The theorems marked "Lean 4" below are machine-checked. The others are paper proofs supported by computer searches.
+
+## What is formalized
+
+| Result | Lean 4 | Paper |
+| :--- | :--- | :--- |
+| **$2x^5 + 3y^5 = 5z^5$** has only the solutions $\pm(1, 1, 1)$ | `GeneralizedBeal.MO481127.main` | Theorem 6 |
+| Height bound for $2x^5 + 3y^5 = 5z^5$: $\lvert z\rvert < 2^{20}$ and $\lvert y\rvert < 9 \cdot 2^{17}$ | `GeneralizedBeal.height_bound_235` | Theorem 6 (the paper's bound is smaller, see below) |
+| Explicit bound, 5-full outside a finite set $S$: $\log T \le 51 \log 2 + 33.60 \sum_{p \in S} \log p$ | `GeneralizedBeal.theorem0_five_general` | weaker than Theorem 0 |
+| Explicit bound, 4-full outside $S$, valuations in $S$ equal to $0$, $1$ or at least $4$: $\log T \le 74 \log 2 + 16.18 \sum_{p \in S} \log p$ | `GeneralizedBeal.theorem0_four_unit_order` | weaker than Theorem 0 |
+| Theorem 0 with the paper's constants ($M < 2^{35.65} Q_4^{5.218}$) | not formalized | Theorem 0 |
+| Theorems 1–5 and 7 (families with $S = \{2\}, \{3\}, \{2,3\}, \{5\}, \{7\}$; $x^3 + y^3 = 2^m z^k$; rational Catalan) | not formalized | Theorems 1–5, 7 |
+
+The Lean statement of `main` is exactly the one Left to Solve asks for:
+
+```lean
+theorem main : ∀ x y z : ℤ,
+    Int.gcd (Int.gcd x y) z = 1 → x * y * z ≠ 0 →
+    2 * x ^ 5 + 3 * y ^ 5 = 5 * z ^ 5 →
+    (x = 1 ∧ y = 1 ∧ z = 1) ∨ (x = -1 ∧ y = -1 ∧ z = -1)
+```
+
+## How the Lean proof works
+
+1. **Height bound.** OpenAI's Lean proof of Beal's conjecture uses a cyclic-fiber height inequality, `Fiber.four`, at valuation threshold 4. We add two things:
+   - the order-5 threshold `Fiber.four.Valid 5 0.56758`. The exact supremum is $0.567589\ldots$;
+   - a low-valuation local branch, `ExtInput.low`. It lets the measured term have valuation $1 \le v_p < 5$ at the primes of the coefficients.
+
+   The global argument (`boundExt`) follows OpenAI's `Fiber.bound` line by line. For $2x^5 + 3y^5 = 5z^5$ it gives $\max(2\lvert x\rvert^5, 3\lvert y\rvert^5, 5\lvert z\rvert^5) < 5 \cdot 2^{100}$. File: [`FiberExtend.lean`](lean/GeneralizedBeal/FiberExtend.lean), [`Theorem0.lean`](lean/GeneralizedBeal/Theorem0.lean).
+2. **Finite search, checked by the Lean kernel.** A bitset sieve covers every odd $0 < z < 2^{20}$ and every $\lvert y\rvert < 9 \cdot 2^{17}$:
+   - a wheel modulo 110 uses $y \equiv z \pmod{10}$ and $y^5 \equiv z^5 \pmod{11}$;
+   - masks modulo 12 further primes cut the candidates down;
+   - an exact fifth-root test handles the survivors.
+
+   It runs as `decide +kernel` (no `native_decide`) in 16 modules of 32 batches. Soundness of the sieve is `Sieve235Proof.checkBatch_ok`. Files: [`Sieve235.lean`](lean/GeneralizedBeal/Sieve235.lean), [`Sieve235Proof.lean`](lean/GeneralizedBeal/Sieve235Proof.lean), `Sieve235Part00`–`15`.
+3. **Assembly.** [`MO481127.lean`](lean/GeneralizedBeal/MO481127.lean) reduces to $z > 0$ by sign, shows that $z$ is odd and that $\gcd(z, y) = 1$, and applies the bound and the sieve.
+
+The Lean route uses a different local estimate from the paper (`Fiber.four` instead of the paper's cover $X$). Its bound, $M < 5 \cdot 2^{100}$, is weaker than the paper's $M < 2^{95.355}$, so the Lean search box is larger than the paper's.
+
+## Verification
+
+- `#print axioms` for `main`, `height_bound_235`, `theorem0_five_general`, `theorem0_four_unit_order`, `defect_height_bound` and `four_bound` gives only `propext`, `Classical.choice` and `Quot.sound`. No `sorry`, no `native_decide`, no new axioms.
+- `leanchecker` (Lean 4.34.1) replays every `GeneralizedBeal` module. The results are in [`verif/RESULTS.md`](verif/RESULTS.md).
+- An independent C search, [`tools/search235.c`](tools/search235.c), shares no code with the Lean sieve. It checks all odd $0 < z < 2^{20}$ and $\lvert y\rvert < 9 \cdot 2^{17}$ and finds only $(1, 1, 1)$.
+
+## Building
+
+The project needs Lean `v4.34.1` (installed by `elan`) and the Mathlib commit pinned in [`lean/lakefile.toml`](lean/lakefile.toml).
+
+```bash
+cd lean
+lake exe cache get   # Mathlib build cache
+lake build           # about 1 hour for the vendored OAI files on 4 cores, then about 30 minutes for the sieve
+```
+
+`lean/OAI/` is an unmodified copy of the 810 files of `openai/math` (commit `25d68c071b4859f800ddbe07a3d51f37830104d2`, 19 Dec 2026) needed here. Their license is in [`lean/OAI_LICENSE`](lean/OAI_LICENSE). The new code is in `lean/GeneralizedBeal/`, about 1,800 lines plus the generated sieve parts.
+
+## What is new, and prior art
+
+Searched on 27 December 2026:
+
+- **$2x^5 + 3y^5 = 5z^5$.** We found no earlier solution. On Left to Solve the problem is open, with partial reductions only. MathOverflow #481127 has no answer.
+- **Explicit height bounds.** Qualitative finiteness for Ratcliffe–Grechuk Conjecture 1.10 already follows from OpenAI's effective `abc`. It was also studied conditionally by Alderliefste (Hexagon `2612.00881v1`, withdrawn). The new parts are the small explicit constants and the Lean proofs.
+- **$x^5 + y^5 = 88z^5$** (Remark 6.1 in the paper) is not new. Grechuk–Go–Eisenberg proved it by the modular method (Hexagon `2610.00531v3`, Thm. 7.10.1).
+- **The order-5 rate $0.13092$ on cover $D$** was also noted by Gauss-K (`doi:10.83249/4vgx-sc59`).
+- **$x^3 + y^3 = 2^m z^k$** is partly covered by Bali (`doi:10.5281/zenodo.24230201`) and Jaswal (coefficients 1 and 3).
+- The full prior-art discussion is in the header of [PROOF.md](PROOF.md).
 
 ## Dependencies & attribution
 
-- Built on OpenAI's Arithmetic Tensor Geometry preprints *Beal's conjecture and primes of order three* (`beal_atg.pdf`) and *Absolute spectral height inequalities on the projective line* (`abs_p1_atg.pdf`), released under Apache 2.0 in [`openai/math`](https://github.com/openai/math).
-- Full prior-art disclosure (including Grechuk–Go–Eisenberg 2026, Halberstadt–Kraus 2004, Gauss-K 2026, Alderliefste 2026, Bali 2026, Jaswal, and Grechuk–Go Dec. 2026) is given in the header of [PROOF.md](PROOF.md).
-- Discovered and audited with AI assistance (Gemini 4 Neon, GPT-6.3 Astra).
+- Built on OpenAI's Arithmetic Tensor Geometry preprints *Beal's conjecture and primes of order three* (`beal_atg.pdf`) and *Absolute spectral height inequalities on the projective line* (`abs_p1_atg.pdf`), and on their Lean 4 formalization in [`openai/math`](https://github.com/openai/math) (Apache 2.0).
+- Discovered, audited and formalized with AI assistance (Gemini 4 Neon, GPT-6.3 Astra, Claude Opus 5.5).
